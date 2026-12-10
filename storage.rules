@@ -1,8 +1,13 @@
 rules_version = '2';
+
+// Images are public so the customer app can show them. Only admins (users
+// with a document at Admins/{uid} in Firestore) can upload or delete.
 service firebase.storage {
   match /b/{bucket}/o {
     match /{allPaths=**} {
-      allow read, write: if request.auth!=null;
+      allow read: if true;
+      allow write: if request.auth != null &&
+        firestore.exists(/databases/(default)/documents/Admins/$(request.auth.uid));
     }
   }
 }
