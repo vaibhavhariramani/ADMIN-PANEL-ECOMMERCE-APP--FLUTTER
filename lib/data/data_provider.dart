@@ -14,6 +14,8 @@ class Collections {
   static const products = 'Products';
   static const users = 'Users';
   static const admins = 'Admins';
+  static const clubCards = 'ClubCards';
+  static const sales = 'Sales';
 }
 
 class DataProvider {

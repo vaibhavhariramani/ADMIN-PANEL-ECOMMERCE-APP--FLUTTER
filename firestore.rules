@@ -52,5 +52,35 @@ service cloud.firestore {
       allow read, create: if signedIn();
       allow update, delete: if isAdmin();
     }
+
+    // Club cards (loyalty). The customer app creates the signed-in
+    // customer's own card with zero points and nothing else, so a customer
+    // can never give themselves points or a customer category (`tier`).
+    // Only admins add points (at counter checkout) or change the category.
+    match /ClubCards/{cardId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'points', 'convertedPoints', 'vouchers', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.points == 0
+        && request.resource.data.convertedPoints == 0
+        && request.resource.data.vouchers.size() == 0;
+      allow update, delete: if isAdmin();
+
+      // One entry per sale that earned points, keyed by the sale id, so the
+      // same sale can never add points twice.
+      match /PointsLedger/{saleId} {
+        allow read: if isAdmin() ||
+          (signedIn() && get(/databases/$(database)/documents/ClubCards/$(cardId)).data.uid == request.auth.uid);
+        allow create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+
+    // Counter sales from the admin panel's billing screen.
+    match /Sales/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
   }
 }

@@ -40,6 +40,7 @@ It runs on current Flutter with null safety and the latest FlutterFire packages,
 | All products | Search, filter by category, edit or delete products | `Products` |
 | Orders | In progress, completed and cancelled lists with search and pincode filter. Open an order to see items, the price breakdown, customer and address, change its status or assign a delivery partner | `Orders`, `Items` |
 | Delivery partners | Register delivery staff (creates their sign-in account and emails them a link to set a password) and list them | `Employee` |
+| Counter billing | Scan products with a USB/Bluetooth barcode scanner (works even when no field is selected). Scanning a customer's club card QR applies their category prices (Silver, Gold, Diamond, Platinum) and adds 1 point per rupee when the bill is paid, in the same save as the sale. A category picked for a card holder is saved to their card. Shows an invoice with the card and points | `Sales`, `ClubCards` |
 Images are uploaded to Firebase Storage.
 
 | | Feature | What it does |
@@ -150,7 +151,7 @@ node tool/seed/seed_emulator.mjs
 flutter run -d chrome --dart-define=USE_FIREBASE_EMULATOR=true
 ```
 
-Sign in with `admin@example.com` / `admin123`. The emulator UI at http://localhost:4000 shows the data, and any password emails the app sends.
+Sign in with `admin@example.com` / `admin123`. To try counter billing, open **New bill** and type `8900000000017` (rice) then `ECOM000000000001` (a Gold club card), each followed by Enter, as a scanner would. The emulator UI at http://localhost:4000 shows the data, and any password emails the app sends.
 
 ## 🔥 Firebase setup
 
