@@ -123,9 +123,12 @@ const products = [
   ['oil', 'Sunflower Oil', 'Refined sunflower oil', '1 L', 180, 140, 155, 'Staples', 'Cooking Oil'],
   ['tea', 'Assam Tea', 'Strong CTC leaf tea', '500 g', 280, 190, 240, 'Beverages', 'Tea & Coffee'],
 ];
-for (const [id, name, description, quantity, mrp, price, selling, category, tag] of products) {
+// Barcodes for counter billing, and a Gold-customer price on rice.
+const tierPrices = { rice: { gold: 520 } };
+for (const [i, [id, name, description, quantity, mrp, price, selling, category, tag]] of products.entries()) {
   await setDoc('Products', id, {
     name, description, quantity, mrp, price, selling,
+    barcode: `89000000000${String(i + 10)}`, tierPrices: tierPrices[id] ?? {},
     image: await upload(`product_${id}.png`, `products/${id}.png`),
     category: [category], tags: [tag], pincode: allPins, search: keywords(name),
   });
@@ -157,6 +160,10 @@ const customers = [
 for (const [id, name, number, region, pincode] of customers) {
   await setDoc('Users', id, { name, number, region, pincode, profile: '', token: '' });
 }
+
+// Club cards, as the customer app creates them; Priya is a Gold customer.
+await setDoc('ClubCards', 'ECOM000000000001', { uid: 'c1', points: 0, convertedPoints: 0, vouchers: [], tier: 'gold' });
+await setDoc('ClubCards', 'ECOM000000000002', { uid: 'c2', points: 0, convertedPoints: 0, vouchers: [] });
 
 const byId = Object.fromEntries(products.map((p) => [p[0], p]));
 const productImage = (id) => `${storage}/v0/b/${bucket}/o/${encodeURIComponent(`products/${id}.png`)}?alt=media`;
@@ -201,3 +208,4 @@ for (const [cid, status, lines, boy, hoursAgo] of orders) {
 }
 
 console.log('Seeded emulator. Sign in with admin@example.com / admin123');
+console.log('Counter billing: rice barcode 8900000000017, club cards ECOM000000000001 (Gold) and ECOM000000000002.');

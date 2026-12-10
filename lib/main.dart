@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'data/data_provider.dart';
 import 'firebase_options.dart';
 import 'screens/banners.dart';
+import 'screens/billing.dart';
 import 'screens/category.dart';
 import 'screens/dashboard.dart';
 import 'screens/employees.dart';
@@ -15,6 +16,7 @@ import 'screens/new_employee.dart';
 import 'screens/new_product.dart';
 import 'screens/orders.dart';
 import 'screens/products.dart';
+import 'screens/receipt.dart';
 import 'screens/regions.dart';
 import 'screens/users.dart';
 
@@ -116,6 +118,8 @@ const _nav = [
   _NavItem('Cancelled', Icons.cancel_outlined),
   _NavItem('New delivery partner', Icons.person_add_alt_1, group: 'Delivery'),
   _NavItem('Delivery partners', Icons.delivery_dining),
+  _NavItem('New bill', Icons.point_of_sale, group: 'Counter'),
+  _NavItem('Counter sales', Icons.receipt_long_outlined),
 ];
 
 class AdminShell extends StatefulWidget {
@@ -147,6 +151,8 @@ class _AdminShellState extends State<AdminShell> {
       view: OrdersView.cancelled,
     ),
     10 => const NewEmployeeScreen(),
+    12 => const BillingScreen(),
+    13 => const SalesScreen(),
     _ => const EmployeesScreen(),
   };
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/club_card.dart';
 import '../data/data_provider.dart';
 import '../data/models.dart';
 import '../services/image_upload.dart';
@@ -21,6 +22,12 @@ class ProductDraft {
     mrp.text = d.str('mrp');
     price.text = d.str('price');
     selling.text = d.str('selling');
+    barcode.text = d.str('barcode');
+    final prices = (d.map['tierPrices'] as Map?) ?? const {};
+    for (final e in tierPrices.entries) {
+      final v = asNum(prices[e.key]);
+      if (v > 0) e.value.text = '$v';
+    }
   }
 
   final name = TextEditingController();
@@ -29,6 +36,12 @@ class ProductDraft {
   final mrp = TextEditingController();
   final price = TextEditingController();
   final selling = TextEditingController();
+  final barcode = TextEditingController();
+
+  /// Optional price per customer category; empty means the selling price.
+  final tierPrices = {
+    for (final k in tierLabels.keys) k: TextEditingController(),
+  };
   String imageUrl = '';
   PickedImage? image;
   List<String> categories = [];
@@ -51,11 +64,25 @@ class ProductDraft {
       'tags': tags,
       'pincode': pincodes,
       'search': DataProvider.searchKeywords(productName),
+      'barcode': barcode.text.trim(),
+      'tierPrices': {
+        for (final e in tierPrices.entries)
+          if (asNum(e.value.text) > 0) e.key: asNum(e.value.text),
+      },
     };
   }
 
   void dispose() {
-    for (final c in [name, description, quantity, mrp, price, selling]) {
+    for (final c in [
+      name,
+      description,
+      quantity,
+      mrp,
+      price,
+      selling,
+      barcode,
+      ...tierPrices.values,
+    ]) {
       c.dispose();
     }
   }
@@ -261,6 +288,24 @@ class ProductPriceFields extends StatelessWidget {
                 validator: numberField,
               ),
             ),
+          ],
+        ),
+        LabeledField(
+          'Barcode (for counter billing)',
+          draft.barcode,
+          hint: 'Scan it here or type it',
+        ),
+        Row(
+          children: [
+            for (final e in tierLabels.entries)
+              Expanded(
+                child: LabeledField(
+                  '${e.value} price',
+                  draft.tierPrices[e.key]!,
+                  hint: 'Empty = selling price',
+                  number: true,
+                ),
+              ),
           ],
         ),
       ],
