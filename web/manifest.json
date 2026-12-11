@@ -1,11 +1,11 @@
 {
-    "name": "Ecom Admin",
-    "short_name": "Ecom Admin",
+    "name": "ecom_admin",
+    "short_name": "ecom_admin",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Admin panel for a Firebase ecommerce store.",
+    "description": "A new Flutter project.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

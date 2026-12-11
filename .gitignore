@@ -30,6 +30,7 @@
 .pub-cache/
 .pub/
 /build/
+plugins
 
 # Web related
 
@@ -43,22 +44,65 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/app/keystore.jks
+android/app/google-services.json
+android/key.properties
+android/app/src/main/res/values/secrets.xml
+android/app/*.keystore
+android/app/*.jks
+
+# iOS sensitive files
+ios/Runner/GoogleService-Info.plist
+ios/Runner/Release.xcconfig
+ios/*.p12
+ios/*.p8
+ios/ExportOptions.plist
+
+# Flutter Web & General
+web/firebase-config.js
+.env
+.env.*
+*.env
+secrets/
+keys/
+
+# Firebase
+lib/firebase_options.dart
+firebase.json
+firebase-credentials.json
+firebase-adminsdk-*.json
+
+# General secrets
+**/secrets.xml
+**/keys.xml
+**/config.properties
+
+## Generic file
+.firebaserc
+upkeystore.jks
+.flutter-plugins
+.flutter-plugins-dependencies
+.dart_tool
+.firebase/
+.env
+plugins
+credentials.txt
+
+# Internal reference/handoff docs - not meant for the public repo history
+CUSTOMER_NOTIFICATIONS.md
+DESIGN-shopify.md
+CLUBCARD_INTEGRATION.md
 
 # Local tool state and secrets (never commit)
 .claude/
 CLAUDE.md
 CLAUDE.local.md
-credentials.txt
 *credentials*.txt
 *.jks
 *.keystore
 key.properties
-.env
-.env.*
 !.env.example
 *-firebase-adminsdk-*.json
 service-account*.json
-.firebase/
-
-# Firebase web config used with --dart-define-from-file
-firebase.env.json
+ios/firebase_app_id_file.json
+macos/firebase_app_id_file.json

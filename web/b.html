@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your bill</title>
+</head>
+<body style="font:16px system-ui,sans-serif;text-align:center;padding:48px 16px">
+<p id="msg">Opening your bill…</p>
+<script>
+const PROJECT_ID = "ecom-demo-vh"; // your Firebase project id
+(async () => {
+  const code = new URLSearchParams(location.search).get("c") || "";
+  try {
+    if (!/^[A-Za-z0-9]{10}$/.test(code)) throw new Error();
+    const res = await fetch("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/ShortLinks/" + code);
+    const url = (await res.json()).fields.url.stringValue;
+    if (!url.startsWith("https://firebasestorage.googleapis.com/")) throw new Error();
+    location.replace(url);
+  } catch (e) {
+    document.getElementById("msg").textContent = "This bill link is not valid.";
+  }
+})();
+</script>
+</body>
+</html>

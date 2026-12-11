@@ -1,45 +1,56 @@
-import 'package:ecom_admin_panel/data/club_card.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ecom_admin/data/club_card.dart';
+import 'package:ecom_admin/data/models.dart';
+import 'package:ecom_admin/features/invoice.dart';
 
 void main() {
-  test('a club card QR is told apart from a product barcode', () {
-    expect(clubCardNumber('ECOM000000000001'), 'ECOM000000000001');
-    expect(clubCardNumber(' ecom000000000001\n'), 'ECOM000000000001');
-    expect(clubCardNumber('VDS123456789012'), 'VDS123456789012');
-    expect(clubCardNumber('8900000000017'), isNull);
-    expect(clubCardNumber('ECOM12'), isNull);
+  test('a club card QR is recognised, forgiving case and spaces', () {
+    expect(clubCardNumber('ECM000123456789'), 'ECM000123456789');
+    expect(clubCardNumber(' ecm000123456789\n'), 'ECM000123456789');
+    expect(clubCardNumber('8901234567890'), isNull);
+    expect(clubCardNumber('ECM'), isNull);
+    expect(clubCardNumber('ECMABC'), isNull);
   });
 
   test('a card scanned into the phone box is taken out of it', () {
-    final hit = clubCardInside('98765ECOM000000000001');
-    expect(hit?.card, 'ECOM000000000001');
+    final hit = clubCardInside('98765ECM000123456789');
+    expect(hit?.card, 'ECM000123456789');
     expect(hit?.rest, '98765');
     expect(clubCardInside('9876543210'), isNull);
   });
 
-  test('the customer category picks its own price', () {
-    final rice = BillLine(
-      productId: 'rice',
-      name: 'Rice',
-      mrp: 650,
-      selling: 560,
-      tierPrices: {'gold': 520},
-      count: 2,
-    );
-    expect(billTotal([rice], ''), 1120);
-    expect(billTotal([rice], 'gold'), 1040);
-    expect(billTotal([rice], 'silver'), 1120);
-    expect(pointsFor(billTotal([rice], 'gold')), 1040);
-  });
-
-  test('the card reads its category and available points', () {
-    final card = ClubCard('ECOM1', {
-      'points': 2000,
+  test('the card category comes from the card, unknown ones read as Regular', () {
+    final gold = ClubCard('ECM1234567', {
+      'uid': 'u1',
+      'points': 2500,
       'convertedPoints': 1500,
       'tier': 'gold',
     });
-    expect(card.tierLabel, 'Gold');
-    expect(card.available, 500);
-    expect(ClubCard('ECOM2', {'tier': 'vip'}).tierLabel, 'Regular');
+    expect(gold.tier, 'gold');
+    expect(gold.tierLabel, 'Gold');
+    expect(gold.available, 1000);
+    final odd = ClubCard('ECM1234567', {'tier': 'vip'});
+    expect(odd.tier, '');
+    expect(odd.tierLabel, 'Regular');
+  });
+
+  test('one point per rupee of the final bill', () {
+    expect(pointsFor(249.5), 250);
+    expect(pointsFor(0), 0);
+    expect(pointsFor(-5), 0);
+  });
+
+  test('the invoice carries the club card and the points earned', () async {
+    final pdf = await buildInvoicePdf(
+      storeName: 'Shop',
+      storeAddress: 'Street',
+      number: 'bill-1',
+      date: DateTime(2026, 12, 10),
+      phone: '9876543210',
+      lines: [BillLine(barcode: '1', name: 'Rice', mrp: 120, price: 90, count: 2)],
+      cardId: 'ECM000000000123',
+      points: 180,
+    );
+    expect(pdf.length, greaterThan(1000));
   });
 }

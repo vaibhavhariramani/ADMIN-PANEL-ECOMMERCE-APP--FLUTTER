@@ -1,0 +1,57 @@
+name: CI
+
+# Analyze, test and build the web app on every push and pull request.
+# On main it also deploys to Firebase Hosting, but only once the repo has a
+# FIREBASE_SERVICE_ACCOUNT secret (forks and new clones just build).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Firebase config (FIREBASE_OPTIONS_DART secret, else placeholder)
+        env:
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+        run: |
+          if [ -n "$FIREBASE_OPTIONS_DART" ]; then printf '%s' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
+          else cp lib/firebase_options.example.dart lib/firebase_options.dart; fi
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build web --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+
+      - name: Check for a deploy secret
+        id: deploy
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: echo "enabled=$([ -n "$SA" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Firebase Hosting
+        if: steps.deploy.outputs.enabled == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'ecom-demo-vh' }}
+          channelId: live

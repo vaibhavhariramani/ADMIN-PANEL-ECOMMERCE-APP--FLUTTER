@@ -1,253 +1,92 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Ecom Admin Panel" width="100%">
+<img src="docs/icon.png" width="120" alt="Ecom Admin icon">
 
-# Ecom Admin Panel
+# Ecom Admin: store back office
 
-**A Firebase back office for a small online shop.**<br>
-Regions, banners, catalogue, customers, delivery staff and orders in a Flutter web app you can try locally without a Firebase account.
+**An open-source Flutter + Firebase admin and staff app for a single grocery or general store.**<br>
+Counter billing with a barcode scanner, catalogue and stock, online orders, loyalty, customers, staff attendance and salary, in one web and Android app.
 
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-F4A261.svg)](#-licence-and-security) 
-[![Emulator](https://img.shields.io/badge/try%20it-Firebase%20emulator-E76F51)](#-try-it-locally-with-the-emulator)
-<br>
-[![Flutter](https://img.shields.io/badge/Flutter-3.35%2B-02569B?logo=flutter&logoColor=white)](https://flutter.dev) 
-[![Dart](https://img.shields.io/badge/Dart-3.8%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev) 
-[![Firebase](https://img.shields.io/badge/Firebase-Auth%20·%20Firestore%20·%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) 
-[![Platform](https://img.shields.io/badge/platform-Web-264653)](#-build-and-deploy-on-the-web)
+[![CI](https://github.com/vaibhavhariramani/ADMIN-PANEL-ECOMMERCE-APP--FLUTTER/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavhariramani/ADMIN-PANEL-ECOMMERCE-APP--FLUTTER/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F9D6C)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Functions-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-34D399)](CONTRIBUTING.md)
 
-<a href="#-try-it-locally-with-the-emulator"><img src="https://img.shields.io/badge/▶%20Try%20it%20locally-E76F51?style=for-the-badge" alt="Try it locally"></a>
-<a href="#-firebase-setup"><img src="https://img.shields.io/badge/Set%20up%20Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Set up Firebase"></a>
+<a href="https://ecom-admin-demo-vh.web.app"><img src="https://img.shields.io/badge/Open%20the%20web%20demo-0F9D6C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open the web demo"></a>
+<a href="https://github.com/vaibhavhariramani/Ecommerce-App-with-Admin-Panelusing-Flutter-and-Firebase"><img src="https://img.shields.io/badge/Customer%20app%20repo-064E3B?style=for-the-badge&logo=github" alt="Customer app repo"></a>
 
 </div>
 
----
+## Features
 
-A browser-based admin panel for running a small, single-store ecommerce business on Firebase. Store staff use it to manage service regions, home-screen banners, categories, products, customers, delivery staff and orders. It is the back office for a separate Flutter customer app and delivery app that read and write the same Firebase project.
+Who can do what:
 
-It runs on current Flutter with null safety and the latest FlutterFire packages, and you can try it locally **without a Firebase account** by using the Firebase Emulator Suite and the included sample data.
-
-## ✨ Features
-
-| Section | What it does | Firestore collection |
-| --- | --- | --- |
-| Sign-in | Email and password sign-in. Only users listed in `Admins` get in | `Admins` |
-| Dashboard | Counts of new, in-progress and completed orders, revenue, products, customers, staff and regions | all |
-| Regions | Add, search and delete the service areas (city, area, pincode, delivery charge) | `Regions` |
-| Banners | Upload and delete the home-screen slider images shown in the customer app | `Banners` |
-| Customers | List registered customers, search by name or phone, filter by region | `Users` |
-| Categories | Add and delete categories (cover image, icon, sort order) and their sub-categories | `Category`, `Tags` |
-| New product | Five-step wizard: details and image, categories, prices, pincodes, review | `Products` |
-| All products | Search, filter by category, edit or delete products | `Products` |
-| Orders | In progress, completed and cancelled lists with search and pincode filter. Open an order to see items, the price breakdown, customer and address, change its status or assign a delivery partner | `Orders`, `Items` |
-| Delivery partners | Register delivery staff (creates their sign-in account and emails them a link to set a password) and list them | `Employee` |
-| Counter billing | Scan products with a USB/Bluetooth barcode scanner (works even when no field is selected). Scanning a customer's club card QR applies their category prices (Silver, Gold, Diamond, Platinum) and adds 1 point per rupee when the bill is paid, in the same save as the sale. A category picked for a card holder is saved to their card. Shows an invoice with the card and points | `Sales`, `ClubCards` |
-Images are uploaded to Firebase Storage.
+| | Super admin | Employee |
+|---|---|---|
+| Make a bill | Checks out directly | Sends it for approval |
+| Approve bills and attendance | Yes | No |
+| Clock in and out | n/a | Yes |
+| Products, stock, categories, offers, banners | Yes (can delete) | Add and edit |
+| Online orders, customers, notifications | Yes | No |
+| Add and remove staff | Yes | No |
 
 | | Feature | What it does |
 | :-: | --- | --- |
+| 🧾 | **Counter billing** | Scan barcodes with the camera, build the bill, print a PDF invoice or send it on WhatsApp. Employees send bills for approval; the owner checks out directly. |
+| 📦 | **Catalogue and stock** | Products, stock (kept separate from pack size), categories, home-screen banners and offers that remember the previous price. |
+| 🛒 | **Online orders** | Orders from the store's shopping app, with details and status changes. |
+| ⭐ | **Loyalty** | Award and redeem loyalty points on bills. |
+| 👥 | **Customers** | Customer list and full purchase history. |
+| 🔔 | **Push notifications** | Send offers to app users through OneSignal, from a Cloud Function. |
+| 🗓️ | **Staff** | Roster, clock in and out, attendance approval, leave and salary. |
+| 📒 | **Day book and sales** | Daily cash book and sales reports. |
+| 🔐 | **Roles from custom claims** | Super admin, manager and employee, enforced by Firebase custom claims. |
+| 🌗 | **Light and dark mode** | Two complete themes. |
 
-## 📸 Screenshots
-
-Taken from this code running against the Firebase emulator with the sample data in `tool/seed/`.
-
-<img src="docs/screenshots/dashboard.png" width="820" alt="Dashboard">
-
-| | |
-| --- | --- |
-| ![Orders in progress](docs/screenshots/orders.png) | ![Order details](docs/screenshots/order-details.png) |
-| Orders in progress | Order details |
-| ![Products](docs/screenshots/products.png) | ![New product wizard](docs/screenshots/new-product.png) |
-| Products | New product wizard |
-| ![Categories](docs/screenshots/categories.png) | ![Banners](docs/screenshots/banners.png) |
-| Categories and sub-categories | Home slide banners |
-| ![Regions](docs/screenshots/regions.png) | ![Customers](docs/screenshots/customers.png) |
-| Service regions | Customers |
-| ![Delivery partners](docs/screenshots/delivery-partners.png) | ![New delivery partner](docs/screenshots/new-delivery-partner.png) |
-| Delivery partners | Register a delivery partner |
-| ![Sign in](docs/screenshots/login.png) | |
-| Sign in | |
-
-## 👥 Who it's for
-
-- Developers learning how to build a Firebase-backed admin dashboard in Flutter Web.
-- Small store owners or freelancers who want a starting point for an order and catalogue back office.
-
-## 🏗 Architecture
-
-```mermaid
-flowchart LR
-    Admin["Admin panel<br/>(this repo, Flutter web)"]
-    Cust["Customer app<br/>(Flutter)"]
-    Del["Delivery app<br/>(Flutter)"]
-
-    subgraph Firebase["Firebase project"]
-        Auth["Authentication<br/>admins and delivery staff"]
-        FS[("Cloud Firestore<br/>Regions, Banners, Category, Tags,<br/>Products, Orders, Items, Users,<br/>Employee, Admins")]
-        ST[("Cloud Storage<br/>product, category, banner,<br/>staff images")]
-    end
-
-    Admin --> Auth & FS & ST
-    Cust --> FS
-    Del --> FS
-    Emu["Firebase Emulator Suite<br/>+ tool/seed sample data"] -. local dev .-> Admin
-```
-
-```
-lib/
-  main.dart               Firebase start-up, sign-in gate, sidebar shell
-  firebase_options.dart   Reads your Firebase web config from --dart-define values
-  data/                   Collection names, Firestore queries and field helpers
-  services/               Image picking and upload to Storage
-  widgets/                Shared UI pieces (tables, image boxes, dialogs)
-  screens/                One file per section
-tool/seed/                Sample data and images for the local emulator
-firestore.rules           Firestore security rules
-storage.rules             Storage security rules
-```
-
-Screens talk to Firestore through `lib/data/data_provider.dart` and use live snapshots, so changes from the customer or delivery apps show up straight away.
-
-## 🧰 Tech stack
-
-- Flutter Web (Dart 3, null safe)
-- `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`
-- `image_picker`, `dotted_border`, `intl`
-- Firebase Emulator Suite for local development
-
-## ✅ Prerequisites
-
-- Flutter 3.35 or newer (`flutter --version`) with web enabled, and Google Chrome.
-- Node.js 20 or newer and the Firebase CLI: `npm install -g firebase-tools`.
-- Java 21 or newer, only if you want to run the local emulators.
-- A Google account, when you are ready to create a real Firebase project.
-
-## 🎯 Flutter and Dart compatibility
-
-| | Version |
-| --- | --- |
-| Dart SDK constraint (`pubspec.yaml`) | `^3.8.0` |
-| Flutter | 3.35 or newer |
-
-**Checked on 2026-12-10:**
-
-- ✅ `flutter pub get`, `flutter analyze` (no errors) and `flutter build web --release` succeed with Flutter 3.50.2.
-
-## 💻 Try it locally with the emulator
-
-No Firebase account needed.
+## Run it
 
 ```bash
 git clone https://github.com/vaibhavhariramani/ADMIN-PANEL-ECOMMERCE-APP--FLUTTER.git
 cd ADMIN-PANEL-ECOMMERCE-APP--FLUTTER
 flutter pub get
-
-# Terminal 1: start Auth, Firestore and Storage emulators
-firebase emulators:start --project demo-ecom
-
-# Terminal 2: load sample regions, products, orders, customers and staff
-node tool/seed/seed_emulator.mjs
-
-# Terminal 2: run the app against the emulators
-flutter run -d chrome --dart-define=USE_FIREBASE_EMULATOR=true
 ```
 
-Sign in with `admin@example.com` / `admin123`. To try counter billing, open **New bill** and type `8900000000017` (rice) then `ECOM000000000001` (a Gold club card), each followed by Enter, as a scanner would. The emulator UI at http://localhost:4000 shows the data, and any password emails the app sends.
+The repo ships no Firebase keys. Connect your own project:
 
-## 🔥 Firebase setup
+1. Create a project in the [Firebase console](https://console.firebase.google.com). Turn on **Authentication** (Email/Password and Google), **Cloud Firestore** and **Storage**. Cloud Functions need the Blaze plan.
+2. Generate the config (all output files are git-ignored):
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project=<your-project-id>
+   ```
+3. Put your project id in `.firebaserc`, your Hosting site in `firebase.json`, and your project id in `web/b.html` (short bill links).
+4. Deploy the backend: `firebase deploy --only firestore,functions`. For push notifications, set `ONESIGNAL_APP_ID` in `functions/.env` and the secret with `firebase functions:secrets:set ONESIGNAL_REST_API_KEY`.
+5. Run: `flutter run -d chrome`.
 
-No Firebase keys are stored in this repository. You supply your own at build time.
+The first account to sign in needs the `superadmin` custom claim; set it once with the Firebase Admin SDK or from the Firebase console's Cloud Shell.
 
-1. **Create the project.** Go to the [Firebase console](https://console.firebase.google.com), click **Add project** and follow the steps.
-2. **Register a web app.** In **Project settings → General → Your apps**, click the web icon (`</>`), name it (for example `ecom-admin`) and keep the `firebaseConfig` values it shows.
-3. **Add your config.** Copy `firebase.env.example.json` to `firebase.env.json` and fill in the values from step 2. `firebase.env.json` is in `.gitignore`, so it stays on your machine.
-4. **Enable Authentication.** In **Build → Authentication → Sign-in method**, enable **Email/Password**.
-5. **Create Firestore.** In **Build → Firestore Database**, click **Create database** and pick a location near your users.
-6. **Enable Storage.** In **Build → Storage**, click **Get started**. Images go to the project's default bucket, so there is nothing to change in the code.
-7. **Link the Firebase CLI.** Run `firebase login`, then `firebase use --add` and pick your project.
-8. **Deploy the security rules.** Run `firebase deploy --only firestore:rules,storage`. Read `firestore.rules` first: it lets anyone browse the catalogue, lets only admins change it, and lets signed-in users place orders.
-9. **Create your first admin.** In **Authentication → Users**, click **Add user** and give yourself an email and password. Copy the new user's UID, then in **Firestore** create a collection called `Admins` with a document whose ID is that UID (any field, for example `email`). Repeat for each admin.
+Without step 2 the app still compiles if you copy `lib/firebase_options.example.dart` to `lib/firebase_options.dart`, but it can't reach a backend.
 
-Then run it:
+## CI
 
-```bash
-flutter run -d chrome --dart-define-from-file=firebase.env.json
-```
+`.github/workflows/ci.yml` runs `flutter analyze`, `flutter test` and a web build on every push and pull request. On `main` it also deploys to Firebase Hosting once you add these repository secrets:
 
-## ⚙️ Environment configuration
+| Secret | Used for |
+|---|---|
+| `FIREBASE_OPTIONS_DART` | Contents of your `lib/firebase_options.dart` (otherwise the placeholder is used) |
+| `FIREBASE_SERVICE_ACCOUNT` | Deploying to Firebase Hosting |
 
-The Firebase web config is passed at build time with `--dart-define-from-file=firebase.env.json` (see `lib/firebase_options.dart`). Copy `firebase.env.example.json` and fill it in. The file is git-ignored.
+## Related projects
 
-| Variable | Required | What it is |
-| --- | --- | --- |
-| `FIREBASE_API_KEY` | Yes | Web API key from the Firebase console |
-| `FIREBASE_APP_ID` | Yes | Web app id |
-| `FIREBASE_MESSAGING_SENDER_ID` | Yes | Sender id |
-| `FIREBASE_PROJECT_ID` | Yes | Project id |
-| `FIREBASE_AUTH_DOMAIN` | Yes | Usually `<project-id>.firebaseapp.com` |
-| `FIREBASE_STORAGE_BUCKET` | Yes | Default Storage bucket |
-| `FIREBASE_MEASUREMENT_ID` | No | Google Analytics id, can be empty |
-| `USE_FIREBASE_EMULATOR` | No | `true` connects to the local Auth, Firestore and Storage emulators |
+- [Ecommerce-App-with-Admin-Panelusing-Flutter-and-Firebase](https://github.com/vaibhavhariramani/Ecommerce-App-with-Admin-Panelusing-Flutter-and-Firebase): the customer shopping app that orders from this store.
+- [delivery-app-using-flutter](https://github.com/vaibhavhariramani/delivery-app-using-flutter) (`single-store` branch): the delivery app.
+- [multi-store-ecommerce-admin](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin): the multi-store version of this panel.
 
-## 🤖 Build for Android
+## Contributing
 
-Not supported. This project is a Flutter **web** app and has no `android/` or `ios/` folders. The matching customer and delivery apps are the mobile apps.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and never commit Firebase config, keystores or `.env` files.
 
-## 🌐 Build and deploy on the web
+## License
 
-```bash
-flutter build web --dart-define-from-file=firebase.env.json
-firebase deploy --only hosting
-```
-
-`firebase.json` serves `build/web` and rewrites every path to `index.html`.
-
-## 🎨 Branding
-
-The app uses neutral "Ecom Admin" branding. To make it yours:
-
-- Change the name in `lib/main.dart` (`MaterialApp.title` and the sidebar header), `lib/screens/login.dart`, `web/index.html` and `web/manifest.json`.
-- Replace `web/favicon.png` and the icons in `web/icons/` with your logo (192×192 and 512×512 PNGs, plus maskable versions).
-- Change the colours in `lib/main.dart`: `_brandColor` for the sidebar and `colorSchemeSeed` for the rest.
-- The currency symbol `₹` is used in the order, product and dashboard screens. Search for `₹` to change it.
-
-## 🗺️ Roadmap
-
-- [x] Runs on current Flutter and FlutterFire
-- [x] Local emulator with sample data
-- [ ] Store the customer UID on orders and tighten the order rules
-- [ ] CI workflow
-- [ ] More tests
-
-## ⚠️ Known limitations
-
-- **Order privacy.** Any signed-in user can read orders, because the original customer app does not store the customer's UID on each order. Once it does, tighten the `Orders` rule in `firestore.rules`.
-- **Customer app compatibility.** Field names (`booking`, `deliveryBoy`, `tags` and so on) match the existing customer and delivery apps. Products saved by this version store `pincode` as a list and add a `search` keyword list.
-- **Delivery staff accounts.** Registering a partner sends them a password set-up email from Firebase Auth. Customise that email template in the Firebase console.
-- **Tests.** Only small unit tests for the data helpers (`flutter test`). There is no CI yet.
-- Flutter Web only. There are no Android or iOS builds.
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome.
-
-1. Fork the repo and create a branch from `main`.
-2. Keep changes focused, run `flutter analyze` and `flutter test`, and try your change against the emulator.
-3. Never commit `firebase.env.json`, service-account JSON files, keystores or `.env` files. `.gitignore` already blocks them.
-4. Open a pull request that explains what changed and how you tested it.
-
-## 🔗 Related projects
-
-- [Ecommerce-App-using-Flutter-and-Firebase](https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase): Flutter customer app.
-- [delivery-app-using-flutter](https://github.com/vaibhavhariramani/delivery-app-using-flutter): Flutter delivery app.
-- [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar): the newer multi-store platform (customer, admin and delivery apps).
-
-## 📄 Licence and security
-
-- **Licence:** this repository has no licence file yet, so all rights are reserved by the author. Contact the maintainer if you want to reuse the code.
-- **Security:** please do not open public issues for vulnerabilities. Contact the maintainer privately through [LinkedIn](https://www.linkedin.com/in/vaibhav-hariramani/).
-
----
-
-<div align="center">
-  Made with ❤️ in 🇮🇳 by <a href="https://github.com/vaibhavhariramani">Vaibhav Hariramani</a>
-</div>
+[MIT](LICENSE) © Vaibhav Hariramani
