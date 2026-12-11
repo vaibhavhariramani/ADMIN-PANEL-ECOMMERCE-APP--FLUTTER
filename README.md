@@ -18,6 +18,14 @@ Counter billing with a barcode scanner, catalogue and stock, online orders, loya
 
 </div>
 
+## Screenshots
+
+From the live demo at [ecom-admin-demo-vh.web.app](https://ecom-admin-demo-vh.web.app) (demo Firebase project, no real store data).
+
+| Desktop | Phone |
+|---|---|
+| <img src="docs/screenshots/login-desktop.png" width="520" alt="Staff sign-in, desktop"> | <img src="docs/screenshots/login-mobile.png" width="200" alt="Staff sign-in, phone"> |
+
 ## Features
 
 Who can do what:
