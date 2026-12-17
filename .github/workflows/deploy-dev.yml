@@ -1,0 +1,115 @@
+name: Deploy dev environment
+
+# Deploys the admin panel to the shared dev/sandbox Firebase project, the same
+# one the Ecom store app's "Deploy dev environment" workflow uses. It is a
+# separate project from any live store. Nothing about it is committed: the
+# config and key come only from secrets, and the workflow skips until they
+# exist (so forks and fresh clones never deploy anywhere).
+#
+# Secrets (repo or "dev" environment):
+#   DEV_FIREBASE_SERVICE_ACCOUNT  JSON key of a service account with the
+#                                 "Firebase Admin" role on the dev project
+#   DEV_FIREBASE_WEB_CONFIG       the dev project's web app firebaseConfig
+#   DEV_ADMIN_EMAIL (optional)    your sign-in email; given the admin role
+#                                 after you have signed in once
+# Variable (optional):
+#   DEV_ADMIN_SITE                Hosting site id, default <project>-admin
+#                                 (https://<site>.web.app)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy admin to dev
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Check dev secrets
+        id: cfg
+        env:
+          SA: ${{ secrets.DEV_FIREBASE_SERVICE_ACCOUNT }}
+          WEB: ${{ secrets.DEV_FIREBASE_WEB_CONFIG }}
+        run: |
+          if [ -n "$SA" ] && [ -n "$WEB" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Dev secrets are not set, so nothing was deployed. See README > Dev environment."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.configured == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.configured == 'true'
+        with:
+          node-version: '20'
+
+      - name: Write Firebase config (not committed)
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.DEV_FIREBASE_WEB_CONFIG }}
+          SA: ${{ secrets.DEV_FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          node tool/ci/write_firebase_options.mjs
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          PROJECT=$(node -e "console.log(require(process.argv[1]).project_id)" "$RUNNER_TEMP/sa.json")
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          SITE="${{ vars.DEV_ADMIN_SITE }}"
+          echo "SITE=${SITE:-$PROJECT-admin}" >> "$GITHUB_ENV"
+
+      - uses: subosito/flutter-action@v2
+        if: steps.cfg.outputs.configured == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build web
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          flutter pub get
+          flutter build web --release
+
+      - name: Deploy hosting
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          FB="npx --yes firebase-tools@14"
+          $FB hosting:sites:get "$SITE" --project "$PROJECT" >/dev/null 2>&1 \
+            || $FB hosting:sites:create "$SITE" --project "$PROJECT" --non-interactive
+          cat > build/firebase.json <<EOF
+          {"hosting":{"site":"$SITE","public":"web","ignore":["**/.*"],
+            "rewrites":[{"source":"**","destination":"/index.html"}]}}
+          EOF
+          $FB deploy --only hosting --project "$PROJECT" --config build/firebase.json --non-interactive
+          echo "### Admin (dev): https://$SITE.web.app" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Give the owner the admin role
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          ADMIN_EMAIL: ${{ secrets.DEV_ADMIN_EMAIL }}
+        run: |
+          [ -n "$ADMIN_EMAIL" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/claims" && cd "$RUNNER_TEMP/claims"
+          npm install --no-save firebase-admin@13 >/dev/null
+          node -e '
+            const { initializeApp } = require("firebase-admin/app");
+            const { getAuth } = require("firebase-admin/auth");
+            initializeApp({ projectId: process.env.PROJECT });
+            getAuth().getUserByEmail(process.env.ADMIN_EMAIL)
+              .then((u) => getAuth().setCustomUserClaims(u.uid, { ...(u.customClaims || {}), admin: true }))
+              .then(() => console.log("Admin role set."))
+              .catch((e) => console.log("::notice::Admin role not set yet (" + e.code + "). Sign in once, then re-run."));'
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json" lib/firebase_options.dart
