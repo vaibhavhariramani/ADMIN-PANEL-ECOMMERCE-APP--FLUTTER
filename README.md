@@ -85,6 +85,18 @@ Without step 2 the app still compiles if you copy `lib/firebase_options.example.
 | `FIREBASE_OPTIONS_DART` | Contents of your `lib/firebase_options.dart` (otherwise the placeholder is used) |
 | `FIREBASE_SERVICE_ACCOUNT` | Deploying to Firebase Hosting |
 
+## Dev environment (shared sandbox)
+
+`.github/workflows/deploy-dev.yml` deploys the panel to a **dev/sandbox Firebase project**, the same one the [Ecom store app](https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase) deploys to, so both apps share one test database. Keep it separate from any live store project. Its config and key exist only as Actions secrets, so forks and clones never see or use them, and the workflow skips until they are set.
+
+| Secret (repo or `dev` environment) | Used for |
+|---|---|
+| `DEV_FIREBASE_SERVICE_ACCOUNT` | Service-account JSON with the **Firebase Admin** role on the dev project |
+| `DEV_FIREBASE_WEB_CONFIG` | The dev project's web app `firebaseConfig` |
+| `DEV_ADMIN_EMAIL` (optional) | Your sign-in email: after you sign in once, the next run gives it the admin role |
+
+The panel goes to `https://<project>-admin.web.app` (set the `DEV_ADMIN_SITE` variable to choose another site id). For Google sign-in there, add that domain under Authentication > Settings > Authorized domains. Email/password sign-in works without it.
+
 ## Related projects
 
 - [Ecommerce-App-with-Admin-Panelusing-Flutter-and-Firebase](https://github.com/vaibhavhariramani/Ecommerce-App-with-Admin-Panelusing-Flutter-and-Firebase): the customer shopping app that orders from this store.
